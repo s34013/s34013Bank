@@ -17,16 +17,13 @@ public class BankService {
         this.clientStorage = clientStorage;
     }
 
-    public TransactionResult registerClient(long clientId, BigDecimal initialBalance) {
-        if (clientStorage.existsById(clientId)) {
-            return new TransactionResult(TransactionStatus.DECLINED, null);
-        }
+    public TransactionResult registerClient(BigDecimal initialBalance) {
         if (initialBalance.compareTo(BigDecimal.ZERO) < 0) {
             return new TransactionResult(TransactionStatus.DECLINED, null);
         }
-        Client client = new Client(clientId, initialBalance);
-        clientStorage.save(client);
-        return new TransactionResult(TransactionStatus.ACCEPTED, initialBalance);
+        Client client = new Client(initialBalance);
+        client = clientStorage.save(client);
+        return new TransactionResult(TransactionStatus.ACCEPTED, client.getBalance());
     }
 
     public TransactionResult transfer(long fromId, long toId, BigDecimal amount) {

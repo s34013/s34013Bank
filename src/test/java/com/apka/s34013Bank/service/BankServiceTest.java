@@ -28,11 +28,14 @@ class BankServiceTest {
 
     @Test
     void registerAccepted() {
-        long clientId = 1L;
         BigDecimal initialBalance = new BigDecimal("100.00");
-        when(clientStorage.existsById(clientId)).thenReturn(false);
+        when(clientStorage.save(any(Client.class))).thenAnswer(invocation -> {
+            Client client = invocation.getArgument(0);
+            client.setId(1L);
+            return client;
+        });
 
-        TransactionResult result = bankService.registerClient(clientId, initialBalance);
+        TransactionResult result = bankService.registerClient(initialBalance);
 
         assertEquals(TransactionStatus.ACCEPTED, result.status());
         assertEquals(initialBalance, result.newBalance());
@@ -40,12 +43,10 @@ class BankServiceTest {
     }
 
     @Test
-    void registerDeclinedWhenClientExists() {
-        long clientId = 1L;
-        BigDecimal initialBalance = new BigDecimal("100.00");
-        when(clientStorage.existsById(clientId)).thenReturn(true);
+    void registerDeclinedWithNegativeBalance() {
+        BigDecimal initialBalance = new BigDecimal("-100.00");
 
-        TransactionResult result = bankService.registerClient(clientId, initialBalance);
+        TransactionResult result = bankService.registerClient(initialBalance);
 
         assertEquals(TransactionStatus.DECLINED, result.status());
         verify(clientStorage, never()).save(any(Client.class));

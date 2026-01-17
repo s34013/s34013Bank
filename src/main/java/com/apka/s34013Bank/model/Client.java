@@ -3,15 +3,23 @@ package com.apka.s34013Bank.model;
 import java.math.BigDecimal;
 
 public class Client {
-    private final long id;
+    private long id;
     private BigDecimal balance;
 
-    public Client(long id, BigDecimal balance) {
+    public Client(BigDecimal balance) {
         if (balance.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Balance cannot be negative");
         }
-        this.id = id;
         this.balance = balance;
+    }
+
+    public Client(long id, BigDecimal balance) {
+        this(balance);
+        this.id = id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 
     public long getId() {
